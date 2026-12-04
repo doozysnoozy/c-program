@@ -12,13 +12,13 @@ struct student {
     int number;
     char name[10];
     double grade;
-    struct date birthday;
-    struct studentnext;
+    struct date *birthday;
+    struct student *next;
 };
 
-struct student create_student(int number, const charname,
+struct student *create_student(int number, const char *name,
                                double grade, int year, int month, int day) {
-    struct student s = malloc(sizeof(struct student));
+    struct student *s = malloc(sizeof(struct student));
 
     if (s == NULL) {
         exit(1);
@@ -32,7 +32,7 @@ struct student create_student(int number, const charname,
     }
 
     s->number = number;
-    strcpy(s->name, name);
+    snprintf(s->name, sizeof(s->name), "%s", name);
     s->grade = grade;
 
     s->birthday->year = year;
@@ -45,13 +45,14 @@ struct student create_student(int number, const charname,
 }
 
 int main(void) {
-    struct studenthead;
-    struct student second;
-    struct studentthird;
-    struct student fourth;
-    struct studentp;
+    struct student *head;
+    struct student *second;
+    struct student *third;
+    struct student *fourth;
+    struct student *p;
     struct student *best;
-int number;
+
+    int number;
     char name[10];
     double grade;
     int year, month, day;
@@ -59,20 +60,24 @@ int number;
     double average;
     int i = 1;
 
-    head = create_student(20261111, "Park", 3.42,
-                          2005, 3, 15);
+    head = create_student(20261111, "Park", 3.42, 2005, 3, 15);
+    second = create_student(20262222, "Kim", 4.31, 2004, 11, 2);
+    third = create_student(20263333, "Lee", 2.98, 2006, 7, 21);
 
-    second = create_student(20262222, "Kim", 4.31,
-                            2004, 11, 2);
+    if (scanf("%d %9s %lf", &number, name, &grade) != 3 ||
+        scanf("%d %d %d", &year, &month, &day) != 3) {
+        fprintf(stderr, "Invalid input.\n");
+        p = head;
+        while (p != NULL) {
+            struct student *next = p->next;
+            free(p->birthday);
+            free(p);
+            p = next;
+        }
+        return 1;
+    }
 
-    third = create_student(20263333, "Lee", 2.98,
-                           2006, 7, 21);
-
-    scanf("%d %9s %lf", &number, name, &grade);
-    scanf("%d %d %d", &year, &month, &day);
-
-    fourth = create_student(number, name, grade,
-                            year, month, day);
+    fourth = create_student(number, name, grade, year, month, day);
 
     head->next = second;
     second->next = third;
